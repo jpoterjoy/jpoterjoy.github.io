@@ -578,11 +578,17 @@ THEMES = [
 
 
 def build_home(cv):
-    recent = cv["articles"][:5]
+    # the newest work first: up to three preprints, clearly tagged, then the latest articles,
+    # five items in all
+    # the "Preprint" tag already says what it is, so "[preprint; submitted to X]" becomes "(submitted to X)"
+    pre = [re.sub(r'\[preprint;\s*(.*?)\]', r'(\1)', h) for h in cv["preprints"][:3]]
+    recent = cv["articles"][:5 - len(pre)]
     n_total = len(cv["articles"])
     n_students = sum(p["status"] == "Current" for p in cv["advising"]["Ph.D. Students"])
     # on the home page an advisee's paper is marked only by the asterisk on their name
-    pubs = "\n".join(pub_li(dict(p, html=short_authors(p["html"])), n_total - i, tag=False) for i, p in enumerate(recent))
+    pubs = "\n".join([f'          <li data-n="" data-kind="all">{short_authors(h)}<span class="tag">Preprint</span></li>'
+                      for h in pre]
+                     + [pub_li(dict(p, html=short_authors(p["html"])), n_total - i, tag=False) for i, p in enumerate(recent)])
     cards = "\n".join(f"""          <a class="theme-card" href="research.html#{a}">
             <div class="art"><img src="assets/img/{img}" width="640" height="480" alt="" loading="lazy"></div>
             <div class="txt"><h3>{t}</h3><p>{d}</p></div>
@@ -635,7 +641,7 @@ def build_home(cv):
 
     <section class="section">
       <div class="wrap">
-        <div class="section-title"><h2>Recent publications</h2><a href="publications.html">All {n_total} articles →</a></div>
+        <div class="section-title"><h2>Recent papers and preprints</h2><a href="publications.html">All publications →</a></div>
         <ol class="pubs pubs-home">
 {pubs}
         </ol>
