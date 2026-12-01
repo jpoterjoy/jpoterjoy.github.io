@@ -377,6 +377,8 @@ def parse_cv(path):
     cv["meetings"] = dated(r"\\subsection\{Meeting Organization\}")
     cv["committees"] = dated(r"\\subsection\{Committees, Boards, and Panels\}")
     cv["service"] = dated(r"\\section\{University and Department Service\}")
+    review = " ".join(block(body, r"\\subsection\{Proposal Review\}").split())
+    cv["review"] = [(tex2html(review), "")] if review else []
     cv["education"] = entries(r"\\section\{Education\}")
     cv["appointments"] = entries(r"\\section\{Appointments\}")
     return cv
@@ -964,6 +966,7 @@ def build_about(cv):
         "cv:leadership": sec("Leadership and service", '        <div class="cvcols">\n' + "\n".join([
             group("Editorial service", cv["editorial"]),
             group("Boards, committees, and panels", cv["committees"]),
+            group("Proposal review", cv["review"]),
             group("Meeting organization", cv["meetings"]),
             group("University and department service", cv["service"])]) + "\n        </div>"),
         "cv:honors": sec("Honors and awards", '        <div class="cvcols">\n' + "\n".join([
