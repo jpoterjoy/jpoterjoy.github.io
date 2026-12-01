@@ -580,8 +580,7 @@ THEMES = [
 def build_home(cv):
     # the newest work first: up to three preprints, clearly tagged, then the latest articles,
     # five items in all
-    # the "Preprint" tag already says what it is, so "[preprint; submitted to X]" becomes "(submitted to X)"
-    pre = [re.sub(r'\[preprint;\s*(.*?)\]', r'(\1)', h) for h in cv["preprints"][:3]]
+    pre = [preprint_status(h) for h in cv["preprints"][:3]]
     recent = cv["articles"][:5 - len(pre)]
     n_total = len(cv["articles"])
     n_students = sum(p["status"] == "Current" for p in cv["advising"]["Ph.D. Students"])
@@ -726,6 +725,11 @@ def software_jsonld():
     return '\n  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
+def preprint_status(h):
+    """Preprints appear under their own label, so "[preprint; submitted to X]" becomes "(submitted to X)"."""
+    return re.sub(r'\[preprint;\s*(.*?)\]', r'(\1)', h)
+
+
 def build_publications(cv):
     arts = cv["articles"]
     n = len(arts)
@@ -745,18 +749,28 @@ def build_publications(cv):
     since = TODAY.year - 4
     n_recent = sum(p["year"] >= since for p in arts)
     chapters = "\n".join(f'            <li data-n="" data-kind="all">{c}</li>' for c in cv["chapters"])
-    preprints = "\n".join(f'            <li data-n="" data-kind="all">{c}</li>' for c in cv["preprints"])
-    body = page_head("Publications", "Peer-reviewed articles, book chapters, and preprints. "
+    preprints = "\n".join(f'            <li data-n="" data-kind="all">{preprint_status(c)}</li>' for c in cv["preprints"])
+    # the newest work first: preprints, clearly labeled, then the peer-reviewed record
+    body = page_head("Publications", "Preprints, peer-reviewed articles, and book chapters. "
                      "Names marked with * are graduate students or postdocs in our group.") + f"""
     <section class="section">
       <div class="wrap">
+        <div class="section-title"><h2>Preprints</h2><span class="note">Submitted for publication, not yet peer reviewed</span></div>
+        <ul class="pubs">
+{preprints}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-title"><h2>Journal articles</h2></div>
         <div class="pub-stats">
           <div><b>{n}</b><span>Journal articles</span></div>
           <div><b>{n_adv}</b><span>Led by advisees</span></div>
           <div><b>{n_first}</b><span>First-authored</span></div>
           <div><b>{n_recent}</b><span>Since {since}</span></div>
         </div>
-        <h2 class="vh">Journal articles</h2>
         <div class="filter" role="group" aria-label="Filter publications">
           <button data-filter="all" aria-pressed="true">All articles</button>
           <button data-filter="advisee" aria-pressed="false">Advisee-led</button>
@@ -771,15 +785,6 @@ def build_publications(cv):
         <div class="section-title"><h2>Book chapters</h2></div>
         <ul class="pubs">
 {chapters}
-        </ul>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
-        <div class="section-title"><h2>Preprints</h2></div>
-        <ul class="pubs">
-{preprints}
         </ul>
       </div>
     </section>"""

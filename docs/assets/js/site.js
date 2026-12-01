@@ -22,11 +22,13 @@
         x.setAttribute("aria-pressed", x === b ? "true" : "false");
       });
       var mode = b.getAttribute("data-filter");
-      document.querySelectorAll(".pubs li").forEach(function (li) {
+      // only the journal-article list is filtered; preprints and chapters sit in other sections
+      var scope = filter.closest(".wrap") || document;
+      scope.querySelectorAll(".pubs li").forEach(function (li) {
         var show = mode === "all" || li.getAttribute("data-kind").indexOf(mode) !== -1;
         li.classList.toggle("hidden", !show);
       });
-      document.querySelectorAll(".year-block").forEach(function (blk) {
+      scope.querySelectorAll(".year-block").forEach(function (blk) {
         blk.classList.toggle("hidden", !blk.querySelector(".pubs li:not(.hidden)"));
       });
     });
